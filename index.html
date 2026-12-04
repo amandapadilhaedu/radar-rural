@@ -310,9 +310,9 @@ const alineFindCity=q=>alineCities.find(c=>(' '+alineNorm(q)+' ').includes(' '+a
 const alineStop=new Set('quero gostaria preciso buscar procurar encontrar saber ver tem quais qual alguma algum oportunidades oportunidade edital editais curso cursos capacitacao capacitacoes consultoria consultorias startup startups tecnologia entidade entidades contato contatos cidade municipio sobre para com sem uma um uns umas em no na nos nas do da dos das de a o as os e ou por me meu minha fazer ajuda ajudar ter quero quero gratuito gratuita gratuitos gratuitas remoto remota online presencial aberto abertos aberta abertas agora hoje perto regiao regional tudo todos todas geral qualquer'.split(' '));
 function alineTokens(q){return alineNorm(q).split(' ').filter(t=>t.length>=2&&!alineStop.has(t))}
 function alineScore(text,term){
- const q=alineNorm(term), t=alineNorm(text), words=alineTokens(q);
+ const q=alineNorm(term).replace(/\bia\b/g,'inteligencia artificial'), t=alineNorm(text).replace(/\bia\b/g,'inteligencia artificial'), words=alineTokens(q);
  if(!words.length)return 1;
- let n=0;for(const w of words){if(t.includes(w))n++}
+ let n=0;for(const w of words){if(w.length<=3?(' '+t+' ').includes(' '+w+' '):t.includes(w))n++}
  return n===words.length?n+2:n;
 }
 function alineMessage(text,who='bot'){const e=document.createElement('div');e.className='aline-message '+who;e.textContent=text;$('alineMessages').append(e);alineScroll()}
@@ -359,11 +359,11 @@ function alineSubmit(value,label){
  if(/\b(abert[oa]s?|inscricao aberta)\b/.test(q))s.status='0';
  const city=alineFindCity(v);if(city)s.city=city;
  if(s.stage==='intent'){
-  const known=alineTopics.find(t=>t[0]===v)||alineTopics.find(t=>new RegExp(t[2]).test(q));
+  const known=alineTopics.find(t=>t[0]===v)||[alineTopics[2],alineTopics[1],alineTopics[3],alineTopics[0],alineTopics[4]].find(t=>new RegExp(t[2]).test(q));
   if(!known){if(/\b(ia|marketing|excel|financas|precificacao)\b/.test(q))s.type='courses';else{alineMessage('Posso pesquisar editais, cursos, consultorias, tecnologias e entidades locais. Qual dessas áreas faz sentido?');alineChoices(alineTopics.map(t=>[t[1],t[0]]));return}}
   else s.type=known[0];
   if(!alineTopics.some(t=>t[0]===v)){
-   let clean=v;if(city)clean=clean.replace(new RegExp(city.city.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\function selectNav(kind,val){'),'ig'),'');
+   let clean=alineNorm(v);if(city)clean=(' '+clean+' ').replace(' '+alineNorm(city.city)+' ',' ').trim();
    const toks=alineTokens(clean);if(toks.length)s.term=toks.join(' ');
   }
   if(!s.city){alineAskCity();return}
